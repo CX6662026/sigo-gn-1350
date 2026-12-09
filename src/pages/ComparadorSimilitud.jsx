@@ -53,10 +53,10 @@ function ComparadorSimilitud() {
     }
 
     function obtenerNivel(porcentaje) {
-        if (porcentaje < 40) return "Similitud baja";
-        if (porcentaje <= 70) return "Similitud moderada";
-        return "Similitud alta";
-    }
+    if (porcentaje < 40) return "Riesgo bajo de similitud";
+    if (porcentaje <= 70) return "Similitud moderada";
+    return "Similitud alta - Requiere revisión";
+}
 
     return (
         <Layout>
