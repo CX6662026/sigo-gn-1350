@@ -52,9 +52,16 @@ function ComparadorSimilitud() {
         return "#dc3545";
     }
 
+    function obtenerNivel(porcentaje) {
+        if (porcentaje < 40) return "Similitud baja";
+        if (porcentaje <= 70) return "Similitud moderada";
+        return "Similitud alta";
+    }
+
     return (
         <Layout>
             <section className="dashboard-card">
+
                 <h2>Comparador de similitud entre obras</h2>
 
                 <p>
@@ -66,40 +73,59 @@ function ComparadorSimilitud() {
                     Volver a obras
                 </button>
 
-                <button onClick={buscarSimilitudes} disabled={cargando}>
+                <button
+                    onClick={buscarSimilitudes}
+                    disabled={cargando}
+                >
                     {cargando ? "Comparando..." : "Comparar obras"}
                 </button>
 
                 {error && (
-                    <p style={{ color: "#dc3545" }}>{error}</p>
+                    <p style={{ color: "#dc3545" }}>
+                        {error}
+                    </p>
                 )}
 
                 {obra && (
                     <div style={{
-                        marginTop: "20px",
-                        padding: "15px",
+                        marginTop: "25px",
+                        padding: "20px",
+                        background: "#f8f9fa",
                         border: "1px solid #ccc",
-                        borderRadius: "8px"
+                        borderRadius: "10px"
                     }}>
                         <h3>Obra original</h3>
-                        <p><strong>Folio:</strong> {obra.folio}</p>
-                        <p><strong>Título:</strong> {obra.titulo}</p>
-                        <p><strong>Descripción:</strong> {obra.descripcion}</p>
+
+                        <p>
+                            <strong>Folio:</strong> {obra.folio}
+                        </p>
+
+                        <p>
+                            <strong>Título:</strong> {obra.titulo}
+                        </p>
+
+                        <p>
+                            <strong>Descripción:</strong> {obra.descripcion}
+                        </p>
                     </div>
                 )}
 
                 {similares.length > 0 && (
-                    <div style={{ marginTop: "20px" }}>
+                    <div style={{ marginTop: "25px" }}>
+
                         <h3>Obras similares encontradas</h3>
 
                         {similares.map((item) => (
                             <div
                                 key={item.folio}
                                 style={{
-                                    border: "1px solid #ccc",
-                                    borderRadius: "8px",
-                                    padding: "15px",
-                                    marginBottom: "12px"
+                                    background: "#fff",
+                                    border: `1px solid ${obtenerColor(item.similitud)}`,
+                                    borderLeft: `6px solid ${obtenerColor(item.similitud)}`,
+                                    borderRadius: "10px",
+                                    padding: "20px",
+                                    marginBottom: "16px",
+                                    boxShadow: "0 2px 6px rgba(0,0,0,0.08)"
                                 }}
                             >
                                 <h4>{item.titulo}</h4>
@@ -110,25 +136,44 @@ function ComparadorSimilitud() {
 
                                 <p>{item.descripcion}</p>
 
-                                <p style={{
-                                    color: obtenerColor(item.similitud),
-                                    fontWeight: "bold"
+                                <div style={{
+                                    display: "flex",
+                                    justifyContent: "space-between",
+                                    alignItems: "center",
+                                    marginBottom: "8px"
                                 }}>
-                                    Similitud: {item.similitud}%
-                                </p>
+                                    <strong>Nivel de similitud</strong>
+
+                                    <strong style={{
+                                        color: obtenerColor(item.similitud),
+                                        fontSize: "20px"
+                                    }}>
+                                        {item.similitud}%
+                                    </strong>
+                                </div>
 
                                 <div style={{
                                     background: "#e5e5e5",
-                                    height: "12px",
+                                    height: "14px",
                                     borderRadius: "10px",
                                     overflow: "hidden"
                                 }}>
                                     <div style={{
                                         width: `${item.similitud}%`,
                                         height: "100%",
-                                        background: obtenerColor(item.similitud)
+                                        background: obtenerColor(item.similitud),
+                                        borderRadius: "10px",
+                                        transition: "width 0.5s ease"
                                     }} />
                                 </div>
+
+                                <p style={{
+                                    color: obtenerColor(item.similitud),
+                                    fontWeight: "bold",
+                                    marginTop: "10px"
+                                }}>
+                                    {obtenerNivel(item.similitud)}
+                                </p>
 
                                 {item.similitud > 70 && (
                                     <button
@@ -145,11 +190,15 @@ function ComparadorSimilitud() {
                 )}
 
                 {obra && similares.length === 0 && (
-                    <p>No se encontraron otras obras para comparar.</p>
+                    <p>
+                        No se encontraron otras obras para comparar.
+                    </p>
                 )}
+
             </section>
         </Layout>
     );
 }
 
 export default ComparadorSimilitud;
+
