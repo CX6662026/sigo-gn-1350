@@ -6,7 +6,7 @@ import {
     Draggable
 } from "@hello-pangea/dnd";
 
-const API = "http://localhost:4000";
+const API = "https://sigo-gn-server-1350.onrender.com";
 
 const estados = [
     "Reportado",
@@ -372,3 +372,4 @@ const estilos = {
 };
 
 export default Casos;
+

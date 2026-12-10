@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { tienePermiso } from "../utils/permisos";
 
-const API = "http://localhost:4000/expedientes";
+const API = "https://sigo-gn-server-1350.onrender.com/expedientes";
 
 function Expedientes() {
   const rol = localStorage.getItem("sigoRol") || "";
@@ -584,3 +584,4 @@ function Expedientes() {
 }
 
 export default Expedientes;
+

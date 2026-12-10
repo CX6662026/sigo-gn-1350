@@ -7,7 +7,7 @@ import {
 } from "@hello-pangea/dnd";
 import Layout from "../components/Layout";
 
-const API = "http://localhost:4000/operativos";
+const API = "https://sigo-gn-server-1350.onrender.com/operativos";
 const PREFIJO = "OP-1350";
 
 const estados = [
@@ -425,3 +425,4 @@ const estilos = {
 };
 
 export default Operativos;
+

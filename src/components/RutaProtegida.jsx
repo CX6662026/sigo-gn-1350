@@ -12,3 +12,4 @@ function RutaProtegida({ children }) {
 }
 
 export default RutaProtegida;
+

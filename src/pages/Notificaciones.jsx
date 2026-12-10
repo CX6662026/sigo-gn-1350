@@ -21,7 +21,7 @@ function Notificaciones() {
 
         try {
             const respuesta = await fetch(
-                "http://localhost:4000/notificaciones",
+                "https://sigo-gn-server-1350.onrender.com/notificaciones",
                 {
                     headers: {
                         "x-usuario": usuario.usuario
@@ -46,7 +46,7 @@ function Notificaciones() {
     async function marcarComoLeida(id) {
         try {
             const respuesta = await fetch(
-                `http://localhost:4000/notificaciones/${id}/leida`,
+                `https://sigo-gn-server-1350.onrender.com/notificaciones/${id}/leida`,
                 {
                     method: "PATCH",
                     headers: {
@@ -80,7 +80,7 @@ useEffect(() => {
 
         try {
             const respuesta = await fetch(
-                "http://localhost:4000/notificaciones",
+                "https://sigo-gn-server-1350.onrender.com/notificaciones",
                 {
                     headers: {
                         "x-usuario": usuario.usuario
@@ -206,3 +206,4 @@ useEffect(() => {
 }
 
 export default Notificaciones;
+

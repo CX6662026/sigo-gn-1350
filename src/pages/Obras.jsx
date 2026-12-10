@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "../components/Layout";
 
-const API = "http://localhost:4000";
+const API = "https://sigo-gn-server-1350.onrender.com";
 
 function Obras() {
     const navigate = useNavigate();
@@ -225,3 +225,4 @@ function Obras() {
 }
 
 export default Obras;
+

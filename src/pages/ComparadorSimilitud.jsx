@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Layout from "../components/Layout";
 
-const API = "http://localhost:4000";
+const API = "https://sigo-gn-server-1350.onrender.com";
 
 function ComparadorSimilitud() {
     const { folio } = useParams();
@@ -266,3 +266,4 @@ function ComparadorSimilitud() {
 }
 
 export default ComparadorSimilitud;
+
