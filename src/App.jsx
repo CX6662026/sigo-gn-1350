@@ -8,6 +8,7 @@ import Operativos from "./pages/Operativos";
 import ComparadorSimilitud from "./pages/ComparadorSimilitud";
 import RutaProtegida from "./components/RutaProtegida";
 import Obras from "./pages/Obras";
+import Casos from "./pages/Casos";
 
 function App() {
     return (
@@ -32,14 +33,24 @@ function App() {
                         </RutaProtegida>
                     }
                 />
+
                 <Route
-    path="/obras"
-    element={
-        <RutaProtegida>
-            <Obras />
-        </RutaProtegida>
-    }
-/>
+                    path="/obras"
+                    element={
+                        <RutaProtegida>
+                            <Obras />
+                        </RutaProtegida>
+                    }
+                />
+
+                <Route
+                    path="/casos"
+                    element={
+                        <RutaProtegida>
+                            <Casos />
+                        </RutaProtegida>
+                    }
+                />
 
                 <Route
                     path="/permisos"
