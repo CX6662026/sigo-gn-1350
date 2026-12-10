@@ -3,59 +3,83 @@ import { useNavigate } from "react-router-dom";
 import Layout from "../components/Layout";
 
 function Dashboard() {
-  const navigate = useNavigate();
+    const navigate = useNavigate();
 
-  const usuarioGuardado = localStorage.getItem("sigoUsuario");
-  const usuario = usuarioGuardado
-    ? JSON.parse(usuarioGuardado)
-    : null;
+    const usuarioGuardado = localStorage.getItem("sigoUsuario");
+    const usuario = usuarioGuardado
+        ? JSON.parse(usuarioGuardado)
+        : null;
 
-  function cerrarSesion() {
-    localStorage.removeItem("sigoUsuario");
-    navigate("/");
-  }
+    const rol = usuario?.rol;
 
-  return (
-    <Layout>
-      <section className="dashboard-card">
-        <h2>
-          Bienvenido, {usuario ? usuario.nombre : "Usuario"}
-        </h2>
+    const esCreador = rol === "Creador";
+    const esModerador = rol === "Moderador";
+    const esAdministrador = rol === "Administrador";
 
-        <p>Has iniciado sesión correctamente en SIGO-GN.</p>
+    function cerrarSesion() {
+        localStorage.removeItem("sigoUsuario");
+        localStorage.removeItem("sigoRol");
+        navigate("/");
+    }
 
-        <p>
-          <strong>Usuario:</strong>{" "}
-          {usuario ? usuario.usuario : ""}
-        </p>
+    return (
+        <Layout>
+            <section className="dashboard-card">
+                <h2>
+                    Bienvenido, {usuario ? usuario.nombre : "Usuario"}
+                </h2>
 
-        <p>
-          <strong>Rol:</strong>{" "}
-          {usuario ? usuario.rol : ""}
-        </p>
+                <p>Has iniciado sesión correctamente en SIGO-GN.</p>
 
-        <button onClick={() => navigate("/expedientes")}>
-          Módulo de Expedientes
-        </button>
+                <p>
+                    <strong>Usuario:</strong>{" "}
+                    {usuario ? usuario.usuario : ""}
+                </p>
 
-        <button onClick={() => navigate("/operativos")}>
-          Módulo de Operativos
-        </button>
+                <p>
+                    <strong>Rol:</strong> {rol || "Sin rol"}
+                </p>
 
-        <button onClick={() => navigate("/obras")}>
-  Módulo de Obras
-</button>
+                <hr />
 
-        <button onClick={() => navigate("/casos")}>
-          Módulo de Casos de Plagio
-        </button>
+                <h3>Módulos disponibles</h3>
 
-        <button onClick={cerrarSesion}>
-          Cerrar sesión
-        </button>
-      </section>
-    </Layout>
-  );
+                {(esCreador || esModerador || esAdministrador) && (
+                    <button onClick={() => navigate("/obras")}>
+                        Módulo de Obras
+                    </button>
+                )}
+
+                {(esModerador || esAdministrador) && (
+                    <>
+                        <button onClick={() => navigate("/casos")}>
+                            Módulo de Casos de Plagio
+                        </button>
+
+                        <button onClick={() => navigate("/expedientes")}>
+                            Módulo de Expedientes
+                        </button>
+
+                        <button onClick={() => navigate("/operativos")}>
+                            Módulo de Operativos
+                        </button>
+                    </>
+                )}
+
+                <hr />
+
+                <h3>Notificaciones</h3>
+
+                <button onClick={() => navigate("/notificaciones")}>
+                    Abrir Centro de Notificaciones
+                </button>
+
+                <button onClick={cerrarSesion}>
+                    Cerrar sesión
+                </button>
+            </section>
+        </Layout>
+    );
 }
 
 export default Dashboard;

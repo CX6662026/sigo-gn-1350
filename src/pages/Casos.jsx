@@ -38,6 +38,16 @@ function Casos() {
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");
 
+    const usuarioGuardado = localStorage.getItem("sigoUsuario");
+    const usuario = usuarioGuardado
+        ? JSON.parse(usuarioGuardado)
+        : null;
+
+    const rol = usuario?.rol;
+
+    const puedeMover =
+        rol === "Moderador" || rol === "Administrador";
+
     const cargarCasos = async () => {
         try {
             setError("");
@@ -58,27 +68,32 @@ function Casos() {
     };
 
     useEffect(() => {
-        const obtenerCasos = async () => {
-            try {
-                const respuesta = await fetch(`${API}/casos`);
+    const obtenerCasos = async () => {
+        try {
+            const respuesta = await fetch(`${API}/casos`);
 
-                if (!respuesta.ok) {
-                    throw new Error("Error al obtener los casos");
-                }
-
-                const datos = await respuesta.json();
-                setCasos(datos);
-            } catch {
-                setError("No se pudo conectar con el servidor.");
-            } finally {
-                setCargando(false);
+            if (!respuesta.ok) {
+                throw new Error("Error al obtener los casos");
             }
-        };
 
-        obtenerCasos();
-    }, []);
+            const datos = await respuesta.json();
+            setCasos(datos);
+        } catch {
+            setError("No se pudo conectar con el servidor.");
+        } finally {
+            setCargando(false);
+        }
+    };
+
+    obtenerCasos();
+}, []);
 
     const cambiarEstado = async (resultado) => {
+        if (!puedeMover) {
+            alert("No tienes permiso para mover los casos.");
+            return;
+        }
+
         const { source, destination, draggableId } = resultado;
 
         if (!destination) return;
@@ -91,7 +106,8 @@ function Casos() {
                 {
                     method: "PATCH",
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        "x-rol": rol
                     },
                     body: JSON.stringify({
                         estado: destination.droppableId
@@ -129,6 +145,16 @@ function Casos() {
                     <p style={estilos.subtitulo}>
                         Tablero de seguimiento de casos reportados
                     </p>
+
+                    <p style={estilos.rol}>
+                        Rol actual: <strong>{rol || "Sin rol"}</strong>
+                    </p>
+
+                    {!puedeMover && (
+                        <p style={estilos.aviso}>
+                            Modo de consulta: no tienes permiso para mover casos.
+                        </p>
+                    )}
                 </div>
 
                 <button
@@ -157,6 +183,7 @@ function Casos() {
                                 <Droppable
                                     droppableId={estado}
                                     key={estado}
+                                    isDropDisabled={!puedeMover}
                                 >
                                     {(provided, snapshot) => (
                                         <div
@@ -182,6 +209,7 @@ function Casos() {
                                                     draggableId={caso.folio}
                                                     index={indice}
                                                     key={caso.folio}
+                                                    isDragDisabled={!puedeMover}
                                                 >
                                                     {(provided, snapshot) => (
                                                         <div
@@ -191,6 +219,9 @@ function Casos() {
                                                             style={{
                                                                 ...estilos.tarjeta,
                                                                 ...provided.draggableProps.style,
+                                                                cursor: puedeMover
+                                                                    ? "grab"
+                                                                    : "default",
                                                                 boxShadow: snapshot.isDragging
                                                                     ? "0 5px 15px #0003"
                                                                     : "0 2px 5px #0001"
@@ -271,6 +302,14 @@ const estilos = {
         color: "#64748b",
         marginTop: "6px"
     },
+    rol: {
+        color: "#334155",
+        marginTop: "10px"
+    },
+    aviso: {
+        color: "#b45309",
+        fontSize: "14px"
+    },
     boton: {
         padding: "10px 18px",
         background: "#2563eb",
@@ -312,7 +351,6 @@ const estilos = {
         marginBottom: "12px",
         borderRadius: "8px",
         border: "1px solid #e2e8f0",
-        cursor: "grab",
         color: "#334155"
     },
     tiempo: {

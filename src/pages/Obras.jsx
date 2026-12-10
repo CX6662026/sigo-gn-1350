@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "../components/Layout";
 
+const API = "http://localhost:4000";
+
 function Obras() {
     const navigate = useNavigate();
 
@@ -13,9 +15,14 @@ function Obras() {
     const [mensaje, setMensaje] = useState("");
     const [cargando, setCargando] = useState(false);
 
+    const usuarioGuardado = localStorage.getItem("sigoUsuario");
+    const usuario = usuarioGuardado
+        ? JSON.parse(usuarioGuardado)
+        : null;
+
     async function cargarObras() {
         try {
-            const respuesta = await fetch("http://localhost:4000/obras");
+            const respuesta = await fetch(`${API}/obras`);
 
             if (!respuesta.ok) {
                 throw new Error("No se pudieron cargar las obras");
@@ -29,37 +36,73 @@ function Obras() {
     }
 
     useEffect(() => {
+    let activo = true;
+
     async function iniciarCarga() {
-        await cargarObras();
+        try {
+            const respuesta = await fetch(`${API}/obras`);
+
+            if (!respuesta.ok) {
+                throw new Error("No se pudieron cargar las obras");
+            }
+
+            const datos = await respuesta.json();
+
+            if (activo) {
+                setObras(datos);
+            }
+        } catch (error) {
+            if (activo) {
+                setMensaje(error.message);
+            }
+        }
     }
 
     iniciarCarga();
+
+    return () => {
+        activo = false;
+    };
 }, []);
+
     async function registrarObra(e) {
         e.preventDefault();
         setMensaje("");
+
+        if (!usuario?.usuario) {
+            setMensaje("No se encontró el usuario de la sesión. Inicia sesión nuevamente.");
+            return;
+        }
+
         setCargando(true);
 
         try {
-            const respuesta = await fetch("http://localhost:4000/obras", {
+            const respuesta = await fetch(`${API}/obras`, {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "x-usuario": usuario.usuario
                 },
                 body: JSON.stringify({
                     folio,
                     titulo,
-                    descripcion
+                    descripcion,
+                    creadorUsuario: usuario.usuario
                 })
             });
 
             const datos = await respuesta.json();
 
             if (!respuesta.ok) {
-                throw new Error(datos.mensaje || "No se pudo registrar la obra");
+                throw new Error(
+                    datos.mensaje || "No se pudo registrar la obra"
+                );
             }
 
-            setMensaje("Obra registrada correctamente");
+            setMensaje(
+                `Obra registrada correctamente. Propietario: ${datos.obra.creadorUsuario}`
+            );
+
             setFolio("");
             setTitulo("");
             setDescripcion("");
@@ -80,6 +123,11 @@ function Obras() {
                 <p>
                     Registra obras y consulta su porcentaje de similitud
                     con otros trabajos.
+                </p>
+
+                <p>
+                    <strong>Usuario:</strong>{" "}
+                    {usuario?.nombre || "Usuario"}
                 </p>
 
                 <button onClick={() => navigate("/dashboard")}>
@@ -152,11 +200,18 @@ function Obras() {
                                 <strong>Folio:</strong> {obra.folio}
                             </p>
 
+                            <p>
+                                <strong>Propietario:</strong>{" "}
+                                {obra.creadorUsuario || "Sin propietario"}
+                            </p>
+
                             <p>{obra.descripcion}</p>
 
                             <button
                                 onClick={() =>
-                                    navigate(`/comparador/${encodeURIComponent(obra.folio)}`)
+                                    navigate(
+                                        `/comparador/${encodeURIComponent(obra.folio)}`
+                                    )
                                 }
                             >
                                 Comparar similitud
