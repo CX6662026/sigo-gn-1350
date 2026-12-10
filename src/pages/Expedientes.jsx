@@ -254,14 +254,30 @@ function Expedientes() {
     };
   };
 
+  const estiloEncabezado = {
+  padding: "14px 12px",
+  background: "#1e3a8a",
+  color: "#ffffff",
+  textAlign: "left",
+  borderBottom: "3px solid #93c5fd",
+  borderRight: "1px solid #64748b",
+  whiteSpace: "nowrap"
+};
+
+  const estiloCelda = {
+  padding: "13px 12px",
+  borderBottom: "1px solid #cbd5e1",
+  borderRight: "1px solid #cbd5e1",
+  color: "#1e293b",
+  verticalAlign: "middle"
+};
+
   const encabezadoOrden = (titulo, columna) => (
     <th
       onClick={() => ordenar(columna)}
       style={{
-        padding: "12px",
-        cursor: "pointer",
-        background: "#e5e7eb",
-        borderBottom: "2px solid #ccc"
+        ...estiloEncabezado,
+        cursor: "pointer"
       }}
     >
       {titulo} {columnaOrden === columna
@@ -278,7 +294,8 @@ function Expedientes() {
     <div style={{
       padding: "30px",
       maxWidth: "1200px",
-      margin: "auto"
+      margin: "auto",
+      color: "#1e293b"
     }}>
       <h1>Módulo de Expedientes</h1>
       <p>Administración de expedientes del sistema SIGO-GN.</p>
@@ -440,38 +457,56 @@ function Expedientes() {
             Resultados encontrados: {expedientesOrdenados.length}
           </p>
 
-          <div style={{ overflowX: "auto" }}>
+          <div style={{
+            overflowX: "auto",
+            borderRadius: "8px"
+          }}>
             <table style={{
               width: "100%",
-              borderCollapse: "collapse"
+              borderCollapse: "separate",
+              borderSpacing: "0",
+              background: "#ffffff",
+              color: "#1e293b",
+              border: "1px solid #cbd5e1",
+              borderRadius: "8px",
+              overflow: "hidden"
             }}>
               <thead>
                 <tr>
                   {encabezadoOrden("Folio", "folio")}
-                  <th>Operativo</th>
-                  <th>Incidente</th>
-                  <th>Zona</th>
+                  <th style={estiloEncabezado}>Operativo</th>
+                  <th style={estiloEncabezado}>Incidente</th>
+                  <th style={estiloEncabezado}>Zona</th>
                   {encabezadoOrden("Fecha de creación", "fechaCreacion")}
                   {encabezadoOrden("Prioridad", "prioridad")}
-                  <th>Estatus</th>
-                  { (puedeEditar || puedeEliminar) && <th>Acciones</th> }
+                  <th style={estiloEncabezado}>Estatus</th>
+                  {(puedeEditar || puedeEliminar) && (
+                    <th style={estiloEncabezado}>Acciones</th>
+                  )}
                 </tr>
               </thead>
 
               <tbody>
-                {expedientesPagina.map((expediente) => (
-                  <tr key={expediente.folio}>
-                    <td>{expediente.folio}</td>
-                    <td>{expediente.nombre}</td>
-                    <td>{expediente.tipoIncidente}</td>
-                    <td>{expediente.zona}</td>
-                    <td>
+                {expedientesPagina.map((expediente, index) => (
+                  <tr
+                    key={expediente.folio}
+                    style={{
+                      background: index % 2 === 0 ? "#ffffff" : "#f1f5f9"
+                    }}
+                  >
+                    <td style={estiloCelda}>{expediente.folio}</td>
+                    <td style={estiloCelda}>{expediente.nombre}</td>
+                    <td style={estiloCelda}>{expediente.tipoIncidente}</td>
+                    <td style={estiloCelda}>{expediente.zona}</td>
+                    <td style={estiloCelda}>
                       {expediente.fechaCreacion
                         ? new Date(expediente.fechaCreacion).toLocaleDateString()
                         : "Sin fecha"}
                     </td>
-                    <td>{expediente.prioridad || "Media"}</td>
-                    <td>
+                    <td style={estiloCelda}>
+                      {expediente.prioridad || "Media"}
+                    </td>
+                    <td style={estiloCelda}>
                       <span style={estiloEstatus(
                         expediente.estatus || "Abierto"
                       )}>
@@ -480,7 +515,7 @@ function Expedientes() {
                     </td>
 
                     {(puedeEditar || puedeEliminar) && (
-                      <td>
+                      <td style={estiloCelda}>
                         {puedeEditar && (
                           <button onClick={() => editarExpediente(expediente)}>
                             Editar
@@ -503,7 +538,11 @@ function Expedientes() {
                   <tr>
                     <td
                       colSpan={puedeEditar || puedeEliminar ? 8 : 7}
-                      style={{ textAlign: "center", padding: "20px" }}
+                      style={{
+                        ...estiloCelda,
+                        textAlign: "center",
+                        padding: "20px"
+                      }}
                     >
                       No se encontraron expedientes.
                     </td>
