@@ -42,6 +42,14 @@ function Dashboard() {
           Módulo de Operativos
         </button>
 
+        <button onClick={() => navigate("/obras")}>
+  Módulo de Obras
+</button>
+
+        <button onClick={() => navigate("/casos")}>
+          Módulo de Casos de Plagio
+        </button>
+
         <button onClick={cerrarSesion}>
           Cerrar sesión
         </button>
