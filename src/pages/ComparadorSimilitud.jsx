@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Layout from "../components/Layout";
 
+const API = "http://localhost:4000";
+
 function ComparadorSimilitud() {
     const { folio } = useParams();
     const navigate = useNavigate();
@@ -18,7 +20,7 @@ function ComparadorSimilitud() {
 
         try {
             const respuestaObra = await fetch(
-                `http://localhost:4000/obras/${encodeURIComponent(folio)}`
+                `${API}/obras/${encodeURIComponent(folio)}`
             );
 
             if (!respuestaObra.ok) {
@@ -29,7 +31,7 @@ function ComparadorSimilitud() {
             setObra(datosObra);
 
             const respuestaSimilares = await fetch(
-                `http://localhost:4000/obras/${encodeURIComponent(folio)}/similares`
+                `${API}/obras/${encodeURIComponent(folio)}/similares`
             );
 
             if (!respuestaSimilares.ok) {
@@ -46,6 +48,71 @@ function ComparadorSimilitud() {
         }
     }
 
+    async function reportarPlagio(item) {
+        try {
+            const respuestaCasos = await fetch(`${API}/casos`);
+
+            if (!respuestaCasos.ok) {
+                throw new Error("No se pudieron consultar los casos existentes");
+            }
+
+            const casos = await respuestaCasos.json();
+
+            const casoExistente = casos.find(
+                (caso) =>
+                    caso.folioObraOriginal === folio &&
+                    caso.folioObraSospechosa === item.folio
+            );
+
+            if (casoExistente) {
+                alert(
+                    `Esta comparación ya fue reportada con el folio ${casoExistente.folio}.`
+                );
+                navigate("/casos");
+                return;
+            }
+
+            const numeros = casos
+                .map((caso) => {
+                    const coincidencia = caso.folio.match(
+                        /^CASO-1350-(\d{3})$/
+                    );
+
+                    return coincidencia ? Number(coincidencia[1]) : 0;
+                });
+
+            const siguienteNumero = Math.max(0, ...numeros) + 1;
+            const nuevoFolio = `CASO-1350-${String(siguienteNumero).padStart(3, "0")}`;
+
+            const respuesta = await fetch(`${API}/casos`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    folio: nuevoFolio,
+                    folioObraOriginal: folio,
+                    folioObraSospechosa: item.folio,
+                    porcentajeSimilitud: item.similitud
+                })
+            });
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(
+                    datos.mensaje || "No se pudo registrar el caso."
+                );
+            }
+
+            alert(`Caso ${nuevoFolio} reportado correctamente.`);
+            navigate("/casos");
+
+        } catch (err) {
+            alert(err.message || "Error al conectar con el servidor.");
+        }
+    }
+
     function obtenerColor(porcentaje) {
         if (porcentaje < 40) return "#198754";
         if (porcentaje <= 70) return "#d69e00";
@@ -53,10 +120,10 @@ function ComparadorSimilitud() {
     }
 
     function obtenerNivel(porcentaje) {
-    if (porcentaje < 40) return "Riesgo bajo de similitud";
-    if (porcentaje <= 70) return "Similitud moderada";
-    return "Similitud alta - Requiere revisión";
-}
+        if (porcentaje < 40) return "Riesgo bajo de similitud";
+        if (porcentaje <= 70) return "Similitud moderada";
+        return "Similitud alta - Requiere revisión";
+    }
 
     return (
         <Layout>
@@ -177,9 +244,7 @@ function ComparadorSimilitud() {
 
                                 {item.similitud > 70 && (
                                     <button
-                                        onClick={() => alert(
-                                            "La opción de reportar plagio se integrará con la Práctica 7."
-                                        )}
+                                        onClick={() => reportarPlagio(item)}
                                     >
                                         Reportar como plagio
                                     </button>
@@ -201,4 +266,3 @@ function ComparadorSimilitud() {
 }
 
 export default ComparadorSimilitud;
-
