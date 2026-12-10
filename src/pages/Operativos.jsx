@@ -39,7 +39,8 @@ function tiempoTranscurrido(fecha) {
 function Operativos() {
   const [operativos, setOperativos] = useState([]);
   const [cargando, setCargando] = useState(true);
-const [, setActualizador] = useState(0);
+  const [, setActualizador] = useState(0);
+
   const [formulario, setFormulario] = useState({
     nombre: "",
     tipoOperativo: "",
@@ -64,7 +65,7 @@ const [, setActualizador] = useState(0);
     }
   }
 
- useEffect(() => {
+  useEffect(() => {
   const obtenerOperativos = async () => {
     await cargarOperativos();
   };
@@ -81,14 +82,13 @@ const [, setActualizador] = useState(0);
   }, []);
 
   function obtenerSiguienteClave() {
-    const numeros = operativos
-      .map(item => {
-        const coincidencia = item.clave.match(
-          new RegExp(`^${PREFIJO}-(\\d{3})$`)
-        );
+    const numeros = operativos.map(item => {
+      const coincidencia = item.clave.match(
+        new RegExp(`^${PREFIJO}-(\\d{3})$`)
+      );
 
-        return coincidencia ? Number(coincidencia[1]) : 0;
-      });
+      return coincidencia ? Number(coincidencia[1]) : 0;
+    });
 
     const siguiente = Math.max(0, ...numeros) + 1;
 
@@ -174,9 +174,7 @@ const [, setActualizador] = useState(0);
 
       setOperativos(anterior =>
         anterior.map(item =>
-          item.clave === draggableId
-            ? datos.operativo
-            : item
+          item.clave === draggableId ? datos.operativo : item
         )
       );
     } catch (error) {
@@ -196,11 +194,14 @@ const [, setActualizador] = useState(0);
   return (
     <Layout>
       <main style={estilos.contenedor}>
-        <h1>Gestor de Operativos</h1>
-        <p>Tablero Kanban de seguimiento de unidades operativas.</p>
+        <h1 style={estilos.titulo}>Gestor de Operativos</h1>
+
+        <p style={estilos.texto}>
+          Tablero Kanban de seguimiento de unidades operativas.
+        </p>
 
         <section style={estilos.formulario}>
-          <h2>Registrar nuevo operativo</h2>
+          <h2 style={estilos.subtitulo}>Registrar nuevo operativo</h2>
 
           <form onSubmit={crearOperativo} style={estilos.form}>
             <input
@@ -263,10 +264,10 @@ const [, setActualizador] = useState(0);
           </p>
         </section>
 
-        <h2>Tablero Kanban</h2>
+        <h2 style={estilos.subtitulo}>Tablero Kanban</h2>
 
         {cargando ? (
-          <p>Cargando operativos...</p>
+          <p style={estilos.texto}>Cargando operativos...</p>
         ) : (
           <DragDropContext onDragEnd={cambiarEstado}>
             <div style={estilos.tablero}>
@@ -314,16 +315,13 @@ const [, setActualizador] = useState(0);
                                 }}
                               >
                                 <strong>{item.clave}</strong>
-
                                 <h4>{item.nombre}</h4>
-
                                 <p>Tipo: {item.tipoOperativo}</p>
                                 <p>Unidad: {item.unidadAsignada}</p>
                                 <p>Prioridad: {item.prioridad}</p>
 
                                 <p>
-                                  <strong>Tiempo en estado:</strong>
-                                  {" "}
+                                  <strong>Tiempo en estado:</strong>{" "}
                                   {tiempoTranscurrido(item.fechaCambioEstado)}
                                 </p>
                               </article>
@@ -354,10 +352,20 @@ const [, setActualizador] = useState(0);
 const estilos = {
   contenedor: {
     padding: "20px",
-    color: "inherit"
+    color: "#1e293b"
+  },
+  titulo: {
+    color: "#0f172a"
+  },
+  texto: {
+    color: "#334155"
+  },
+  subtitulo: {
+    color: "#0f172a"
   },
   formulario: {
-    background: "var(--card-bg, #ffffff)",
+    background: "#ffffff",
+    color: "#1e293b",
     padding: "20px",
     borderRadius: "10px",
     marginBottom: "25px"
@@ -370,14 +378,14 @@ const estilos = {
   boton: {
     padding: "10px 18px",
     background: "#2563eb",
-    color: "white",
+    color: "#ffffff",
     border: "none",
     borderRadius: "6px",
     cursor: "pointer"
   },
   nota: {
-    fontSize: "13px",
-    opacity: 0.7
+    color: "#475569",
+    fontSize: "13px"
   },
   tablero: {
     display: "grid",
@@ -386,16 +394,18 @@ const estilos = {
     alignItems: "start"
   },
   columna: {
+    color: "#1e293b",
     padding: "12px",
     borderRadius: "10px",
     minHeight: "250px"
   },
   tituloColumna: {
+    color: "#0f172a",
     paddingBottom: "10px",
     fontSize: "16px"
   },
   tarjeta: {
-    background: "white",
+    background: "#ffffff",
     color: "#1e293b",
     padding: "14px",
     marginBottom: "12px",
@@ -404,6 +414,10 @@ const estilos = {
     fontSize: "13px"
   },
   regresar: {
+    color: "#ffffff",
+    background: "#334155",
+    border: "none",
+    borderRadius: "6px",
     marginTop: "25px",
     padding: "10px 18px",
     cursor: "pointer"
