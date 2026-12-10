@@ -385,7 +385,7 @@ const estilos = {
   },
   nota: {
     color: "#475569",
-    fontSize: "13px"
+    fontSize: "14px"
   },
   tablero: {
     display: "grid",
@@ -411,7 +411,7 @@ const estilos = {
     marginBottom: "12px",
     borderRadius: "8px",
     cursor: "grab",
-    fontSize: "13px"
+    fontSize: "14px"
   },
   regresar: {
     color: "#ffffff",
@@ -425,4 +425,5 @@ const estilos = {
 };
 
 export default Operativos;
+
 

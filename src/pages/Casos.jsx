@@ -343,7 +343,7 @@ const estilos = {
         background: "#dbeafe",
         padding: "4px 10px",
         borderRadius: "20px",
-        fontSize: "13px"
+        fontSize: "14px"
     },
     tarjeta: {
         background: "white",
@@ -354,14 +354,14 @@ const estilos = {
         color: "#334155"
     },
     tiempo: {
-        fontSize: "13px",
+        fontSize: "14px",
         color: "#64748b",
         borderTop: "1px solid #e2e8f0",
         paddingTop: "10px"
     },
     vacio: {
         color: "#94a3b8",
-        fontSize: "13px",
+        fontSize: "14px",
         textAlign: "center",
         padding: "20px 5px"
     },
@@ -372,4 +372,5 @@ const estilos = {
 };
 
 export default Casos;
+
 

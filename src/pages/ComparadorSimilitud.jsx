@@ -115,8 +115,7 @@ function ComparadorSimilitud() {
 
     function obtenerColor(porcentaje) {
         if (porcentaje < 40) return "#198754";
-        if (porcentaje <= 70) return "#d69e00";
-        return "#dc3545";
+if (porcentaje <= 70) return "#8a5a00";        return "#dc3545";
     }
 
     function obtenerNivel(porcentaje) {
